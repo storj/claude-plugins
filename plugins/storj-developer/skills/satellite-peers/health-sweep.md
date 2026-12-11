@@ -10,7 +10,7 @@ The goal is a short list of problems **that need a human**, not a status of ever
 2. **Pods**: restarts and OOMs in 24h, and deployments with missing replicas, for all regions
    (KSM recipes in `satellite-observability`). One burst at deploy time and nothing after = watch only.
 3. **Per peer**, the key-signal table of its card, 24h vs the same hours 7 days ago:
-   api (error ratio, latency), core (Q2 "hours since last success"), ranged-loop (loops finish on schedule),
+   api (error ratio, latency), core (**Q7 "overdue chores"** — every row needs action; also check no expected chore is missing from Q2), ranged-loop (loops finish on schedule),
    repair (outcomes R, throughput per site, `empty_queue`), jobq (queue at cap?), gc-bf (last runs Completed) →
    gc-sender (sending), auditor (audits per outcome).
 4. **Repair upstream**: `remote_segments_needing_repair` by placement, last run vs the one before. A big jump in Select
@@ -20,15 +20,18 @@ The goal is a short list of problems **that need a human**, not a status of ever
 
 Do not stop at host-level metrics ("host is up") — count storagenode processes per host.
 
+**Read every row.** When a query returns a list (chores, placements, pods, alerts), compare **each** row to its limit
+before you call the peer healthy. Never judge a list by naming a few rows that look fine — the one bad row is easy to skip.
+"Recent tally and rollup" does not mean "all core chores are fine".
+
 ## Known noise (do not report unless it got worse)
 
-Verified 2026-10-21. Re-check each item quickly — if the cause was fixed, the item is no longer noise and the signal is real.
+Verified 2026-10-21, ArchiveRollups row removed 2026-12-11 (fixed). Re-check each item quickly — if the cause was fixed, the item is no longer noise and the signal is real.
 
 | Signal | Why it is not a problem |
 |---|---|
 | us1 repair queue age > 5d alert | placement `_40` test segments retried forever; not a backlog |
 | eu1 repair "DB connection pool is too low" | burst of goroutines on an empty queue, ~12 ms waits; no impact |
-| us1 `__Chore__ArchiveRollups` fails daily (alert `centohw6vde68f`, ~4h each evening) | known duplicate key in rollup archives, tracked |
 | datasource `bfx67nh13k5j4f` (VictoriaLogs) dead | shut down on purpose; logs are in ClickHouse `otel.otel_logs` |
 | edge fra01 `ListObjectsV2` 501 | known, not a satellite peer |
 | us1 api "Storage limit exceeded" warn ~170k/h | normal customer limits |
@@ -47,5 +50,9 @@ Verified 2026-10-21. Re-check each item quickly — if the cause was fixed, the 
 
 ## Could not check
 - <check> — <why (no data, broken datasource, needs access)>
+
+## Checks done
+- <step / peer>: <query or signal used> — <result in numbers, e.g. "Q7: 0 rows", "restarts: 0 in 24h"> (or "skipped: why")
 ```
-If nothing needs action, say so in one line. Do not list healthy peers.
+If nothing needs action, say so in one line. Do not list healthy peers in the other sections, but **always fill
+"Checks done"** with one line for every step of the order above and every peer in step 3 — a skipped check must be visible.
