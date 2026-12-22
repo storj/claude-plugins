@@ -40,9 +40,11 @@ turn them into a card:
 1. Identity — subcommand, app labels, regions, replicas.
 2. What runs inside — components, loop shape.
 3. Key signals — table of question → verified PromQL; a dated baseline.
-4. Silent failures — where errors are swallowed or not errors at all.
-5. Distinctive logs — logger name + message (from code).
-6. Config that matters — flags, defaults, where prod values live.
-7. Traps / where to look next.
+4. Dependencies — what the peer waits for (DB, Redis, other peers), with a verified latency query and a baseline per region
+   (see the api card). If the peer has several pods, add a per-pod comparison too.
+5. Silent failures — where errors are swallowed or not errors at all.
+6. Distinctive logs — logger name + message (from code).
+7. Config that matters — flags, defaults, where prod values live.
+8. Traps / where to look next.
 
 Every query in a card must have returned data in prod at least once. Put the verification date at the top.
