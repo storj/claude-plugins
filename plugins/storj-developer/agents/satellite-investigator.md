@@ -35,6 +35,10 @@ Prod code = the deployed tag (see `satellite-infra`), which may be behind `main`
    — recipe in `satellite-infra`; errors seconds before a new pod starts are usually shutdown noise), an
    infra config commit, pod restarts, a change in a neighbour peer (api ↔ metabase DB, repair ↔ jobq/ranged-loop/core),
    and the same signal in other regions (one region = local cause, all regions = code or shared dependency).
+   **Compare pods before you trust an average.** For latency or errors on a peer with several pods, split by
+   `kubernetes_pod_name`. If only some pods are bad, map them to hosts with `kube_pod_info` (`pod` → `node`). Then compare
+   each dependency (DB, Redis, other peers) on the bad and the good pods: one slow dependency on one host points to the path
+   between them, not to code. The api card has ready queries.
 4. **Go to code.** For the metric that moved, find where it is emitted (`rg` the metric name or
    `__Type__Method`). Read the path around it, including what is swallowed or not counted.
    For a `failures` counter, list every error return of the function before you name the cause —
